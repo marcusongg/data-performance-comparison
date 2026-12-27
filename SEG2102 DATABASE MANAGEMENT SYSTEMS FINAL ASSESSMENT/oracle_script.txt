@@ -1,0 +1,133 @@
+-- Check that the imported table exists and contains the expected records.
+-- Assumption: the Oracle table is named STUDENTS_TEST.
+
+SELECT COUNT(*) AS total_records
+FROM STUDENTS_TEST;
+
+-- Inspect a sample of records.
+SELECT *
+FROM STUDENTS_TEST
+FETCH FIRST 10 ROWS ONLY;
+
+--------------------------------------------------------------------------------------
+
+-- Create a backup before performing insertion, update or deletion tests.
+-- Run this once, after confirming STUDENTS_TEST contains the original 4,424 rows.
+-- If the backup table already exists, drop it first or choose another name.
+
+CREATE TABLE STUDENTS_TEST_BACKUP AS
+SELECT *
+FROM STUDENTS_TEST;
+
+SELECT COUNT(*) AS backup_records
+FROM STUDENTS_TEST_BACKUP;
+
+--------------------------------------------------------------------------------------
+
+-- INSERTION TEST
+-- Ensure STUDENTS_TEST is empty before this test.
+-- Restore the original dataset into STUDENTS_TEST_BACKUP before repeating a trial.
+-- The INSERT ... SELECT operation copies the 4,424 rows from the backup table.
+
+-- Clear the test table before each trial
+TRUNCATE TABLE STUDENTS_TEST;
+
+-- Insert 4,424 records
+INSERT INTO STUDENTS_TEST
+SELECT *
+FROM STUDENTS_TEST_BACKUP;
+
+COMMIT;
+
+-- Verify the number of inserted records.
+SELECT COUNT(*) AS total_records
+FROM STUDENTS_TEST;
+
+--------------------------------------------------------------------------------------
+
+-- RETRIEVAL TESTS
+-- Test 1: retrieve all records.
+SELECT *
+FROM STUDENTS_TEST;
+
+-- Test 2: retrieve records where Target is Graduate.
+SELECT *
+FROM STUDENTS_TEST
+WHERE Target = 'Graduate';
+
+-- Test 3: retrieve records where Target is Dropout.
+SELECT *
+FROM STUDENTS_TEST
+WHERE Target = 'Dropout';
+
+-- Note: Oracle identifiers may be case-insensitive when created unquoted.
+-- If your column was imported with a different name, change "Target" accordingly.
+
+--------------------------------------------------------------------------------------
+
+-- UPDATE TESTS
+-- IMPORTANT: Restore the original data before EACH independent trial.
+-- Confirm the actual column names in your imported table before running.
+
+
+-- Restore the test table before each individual scenario and trial
+TRUNCATE TABLE STUDENTS_TEST;
+
+INSERT INTO STUDENTS_TEST
+SELECT * FROM STUDENTS;
+
+COMMIT;
+
+-- Test 1: update Scholarship holder for Graduate records.
+UPDATE STUDENTS_TEST
+SET Scholarship_holder = 1
+WHERE Target = 'Graduate'
+AND Scholarship_holder = 0;
+
+COMMIT;
+
+-- Test 2: update Scholarship holder for Dropout records.
+-- Restore original data before running this test.
+UPDATE STUDENTS_TEST
+SET Scholarship_holder = 1
+WHERE Target = 'Dropout'
+AND Scholarship_holder = 0;
+
+COMMIT;
+
+-- Test 3: example update for Enrolled records.
+-- Restore original data before running.
+UPDATE STUDENTS_TEST
+SET SCHOLARSHIP_HOLDER = 1
+WHERE TARGET = 'Enrolled'
+AND SCHOLARSHIP_HOLDER = 0;
+
+--------------------------------------------------------------------------------------
+
+-- DELETE TESTS
+-- IMPORTANT: Restore the original data before EACH independent trial.
+-- Deletion permanently removes matching rows after COMMIT.
+
+-- Restore the test table before each individual scenario and trial
+TRUNCATE TABLE STUDENTS_TEST;
+
+INSERT INTO STUDENTS_TEST
+SELECT * FROM STUDENTS;
+
+COMMIT;
+
+-- Test 1: delete Graduate records.
+DELETE FROM STUDENTS_TEST
+WHERE Target = 'Graduate';
+COMMIT;
+
+-- Test 2: delete Dropout records.
+-- Restore original data before running this test.
+DELETE FROM STUDENTS_TEST
+WHERE Target = 'Dropout';
+
+-- Test 3: delete Enrolled records.
+-- Restore original data before running this test.
+DELETE FROM STUDENTS_TEST
+WHERE Target = 'Enrolled';
+COMMIT;

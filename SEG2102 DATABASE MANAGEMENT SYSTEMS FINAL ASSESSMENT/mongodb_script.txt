@@ -1,0 +1,170 @@
+// DO THIS BEFORE EVERY TEST AND TRIAL
+
+// Empty existing records
+db.Students_Test_Insert.deleteMany({});
+
+// Copy the original records
+db.Students.aggregate([
+    { $match: {} },
+    { $out: "Students_Test_Insert" }
+]);
+
+// Verify
+db.Students_Test_Insert.countDocuments({});
+
+----------------------------------------------------------------------------------
+
+// INSERTION TEST
+
+// Prepare insertion command
+const studentRecords = db.Students.find({}).toArray();
+
+studentRecords.length;
+
+// Measure Insertion Time
+const startTime = Date.now();
+
+const result = db.Students_Test_Insert.insertMany(studentRecords);
+
+const endTime = Date.now();
+
+const executionTime = endTime - startTime;
+
+print("Inserted records: " + Object.keys(result.insertedIds).length);
+print("Execution time: " + executionTime + " ms");
+
+----------------------------------------------------------------------------------
+
+// RETRIEVAL TEST
+
+// Test 1: Retrieve all records
+const startTime = Date.now();
+
+const records = db.Students_Test_Insert.find({}).toArray();
+
+const endTime = Date.now();
+
+print("Retrieved records: " + records.length);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+// Test 2: Retrieve Graduate Students
+const startTime = Date.now();
+
+const records = db.Students_Test_Insert
+    .find({Target: "Graduate"})
+    .toArray();
+
+const endTime = Date.now();
+
+print("Retrieved records: " + records.length);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+// Test 3: Retrieve Dropout Students
+const startTime = Date.now();
+
+const records = db.Students_Test_Insert
+    .find({Target: "Dropout"})
+    .toArray();
+
+const endTime = Date.now();
+
+print("Retrieved records: " + records.length);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+----------------------------------------------------------------------------------
+
+// UPDATE TEST
+
+// Test 1: Update Graduate Students
+const startTime = Date.now();
+
+const result = db.Students_Test_Insert.updateMany(
+    {
+        Target: "Graduate",
+        "Scholarship holder": 0
+    },
+    {
+        $set: { "Scholarship holder": 1 }
+    }
+);
+
+const endTime = Date.now();
+
+print("Updated records: " + result.modifiedCount);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+// Test 2: Update Dropout Students
+const startTime = Date.now();
+
+const result = db.Students_Test_Insert.updateMany(
+    {
+        Target: "Dropout",
+        "Scholarship holder": 0
+    },
+    {
+        $set: { "Scholarship holder": 1 }
+    }
+);
+
+const endTime = Date.now();
+
+print("Updated records: " + result.modifiedCount);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+// Test 3: Update Enrolled Students
+const startTime = Date.now();
+
+const result = db.Students_Test_Insert.updateMany(
+    {
+        Target: "Enrolled",
+        "Scholarship holder": 0
+    },
+    {
+        $set: { "Scholarship holder": 1 }
+    }
+);
+
+const endTime = Date.now();
+
+print("Updated records: " + result.modifiedCount);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+----------------------------------------------------------------------------------
+
+// DELETION TEST
+
+// Test 1: Delete Graduate Students
+const startTime = Date.now();
+
+const result = db.Students_Test_Insert.deleteMany({
+    Target: "Graduate"
+});
+
+const endTime = Date.now();
+
+print("Deleted records: " + result.deletedCount);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+// Test 2: Delete Dropout Students
+const startTime = Date.now();
+
+const result = db.Students_Test_Insert.deleteMany({
+    Target: "Dropout"
+});
+
+const endTime = Date.now();
+
+print("Deleted records: " + result.deletedCount);
+print("Execution time: " + (endTime - startTime) + " ms");
+
+// Test 3: Delete Enrolled Students
+const startTime = Date.now();
+
+const result = db.Students_Test_Insert.deleteMany({
+    Target: "Enrolled"
+});
+
+const endTime = Date.now();
+
+print("Deleted records: " + result.deletedCount);
+print("Execution time: " + (endTime - startTime) + " ms");
